@@ -6,26 +6,13 @@ export function HeroSection() {
     }
   };
 
-  const downloadPortfolio = async () => {
-    try {
-      const response = await fetch("/.netlify/functions/download-portfolio");
-      if (!response.ok) {
-        throw new Error("Ошибка загрузки файла");
-      }
-      
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Alexey-Rozepin-Portfolio.pdf";
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch (error) {
-      console.error("Error downloading portfolio:", error);
-      alert("Ошибка загрузки файла. Попробуйте позже.");
-    }
+  const downloadPortfolio = () => {
+    const link = document.createElement('a');
+    link.href = '/Alexey-Rozepin-Portfolio.pdf';
+    link.download = 'Alexey-Rozepin-Portfolio.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (

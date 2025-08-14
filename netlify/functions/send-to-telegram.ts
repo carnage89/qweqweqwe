@@ -1,11 +1,35 @@
 import { Handler } from "@netlify/functions";
-import { contactFormSchema } from "../../shared/schema";
+import { z } from "zod";
+
+const contactFormSchema = z.object({
+  name: z.string().min(2, "Имя должно содержать минимум 2 символа"),
+  email: z.string().email("Введите корректный email"),
+  project: z.string().optional(),
+  message: z.string().min(10, "Сообщение должно содержать минимум 10 символов"),
+});
+
+function getProjectTypeLabel(projectType: string): string {
+  const labels: Record<string, string> = {
+    website: "Веб-сайт",
+    landing: "Лендинг",
+    ecommerce: "Интернет-магазин",
+    "telegram-bot": "Telegram бот",
+    other: "Другое",
+  };
+  
+  return labels[projectType] || projectType;
+}
 
 export const handler: Handler = async (event, context) => {
   // Only allow POST requests
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "Content-Type",
+      },
       body: JSON.stringify({ error: "Method not allowed" }),
     };
   }
@@ -23,6 +47,10 @@ export const handler: Handler = async (event, context) => {
       console.error("Missing Telegram configuration");
       return {
         statusCode: 500,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+        },
         body: JSON.stringify({
           success: false,
           error: "Сервис временно недоступен. Пожалуйста, свяжитесь напрямую через Telegram.",
@@ -71,6 +99,7 @@ ${validatedData.message}
       statusCode: 200,
       headers: {
         "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
       },
       body: JSON.stringify({
         success: true,
@@ -78,11 +107,15 @@ ${validatedData.message}
       }),
     };
   } catch (error) {
-    console.error("Error in send-to-telegram function:", error);
+    console.error("Error in send-to-telegram:", error);
 
     if (error instanceof Error && error.message.includes("validation")) {
       return {
         statusCode: 400,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+        },
         body: JSON.stringify({
           success: false,
           error: "Некорректные данные формы",
@@ -92,6 +125,10 @@ ${validatedData.message}
 
     return {
       statusCode: 500,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+      },
       body: JSON.stringify({
         success: false,
         error: "Произошла ошибка при отправке заявки. Попробуйте позже.",
@@ -99,15 +136,3 @@ ${validatedData.message}
     };
   }
 };
-
-function getProjectTypeLabel(projectType: string): string {
-  const labels: Record<string, string> = {
-    website: "Веб-сайт",
-    landing: "Лендинг",
-    ecommerce: "Интернет-магазин",
-    "telegram-bot": "Telegram бот",
-    other: "Другое",
-  };
-  
-  return labels[projectType] || projectType;
-}

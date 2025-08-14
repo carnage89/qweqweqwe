@@ -8,9 +8,3 @@ export const contactFormSchema = z.object({
 });
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
-
-export interface TelegramResponse {
-  success: boolean;
-  message?: string;
-  error?: string;
-}
